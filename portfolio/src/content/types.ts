@@ -82,6 +82,17 @@ export interface StackGroup {
   readonly items: readonly Tech[]
 }
 
+export interface Certification {
+  readonly name: string
+  readonly code: string
+  readonly issuer: string
+  readonly icon: IconKey
+  readonly issued: string
+  readonly skills: readonly string[]
+  readonly badge: string
+  readonly href: string
+}
+
 export interface Content {
   readonly locale: string
   readonly profile: {
@@ -94,6 +105,7 @@ export interface Content {
     readonly education: readonly Education[]
     readonly projects: readonly Project[]
     readonly stack: readonly StackGroup[]
+    readonly certifications: readonly Certification[]
   }
   readonly nav: Readonly<Record<RouteId, { readonly path: string; readonly label: string }>>
   readonly pages: Readonly<Record<PageId, { readonly title: string; readonly lead: string }>>
@@ -110,6 +122,8 @@ export interface Content {
     readonly next: string
     readonly about: string
     readonly certifications: string
+    readonly issuedBy: string
+    readonly verify: string
     readonly back: string
     readonly home: string
     readonly notFoundLead: string

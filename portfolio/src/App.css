@@ -848,6 +848,47 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.certs {
+  grid-column: 1 / -1;
+}
+.certs__list {
+  display: grid;
+  gap: 1.5rem;
+}
+.cert {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.cert__badge {
+  flex: none;
+  width: 6.25rem;
+  height: 6.25rem;
+}
+.cert__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  color: var(--ink-strong);
+}
+.cert__meta {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--faint);
+}
+.cert__skills {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.cert__verify {
+  margin-top: 1rem;
+}
 
 .chip {
   display: inline-flex;
@@ -1151,6 +1192,11 @@
   .about,
   .footer__inner {
     grid-template-columns: 1fr;
+  }
+
+  .cert {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .totop {

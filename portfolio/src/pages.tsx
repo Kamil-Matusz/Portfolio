@@ -2,7 +2,6 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import {
-  certifications,
   hrefFor,
   iconFor,
   identity,
@@ -423,9 +422,28 @@ export function Stack() {
             <Chips items={group.items} />
           </div>
         ))}
-        <div className="card card--hover">
+        <div className="card card--hover certs">
           <h2 className="stack__title">{ui.certifications}</h2>
-          <Chips items={certifications} />
+          <ul className="certs__list">
+            {profile.certifications.map((cert) => (
+              <li key={cert.code} className="cert">
+                <img className="cert__badge" src={cert.badge} alt="" width="100" height="100" loading="lazy" />
+                <div className="cert__body">
+                  <h3 className="cert__name">
+                    {cert.name} <span className="pill mono">{cert.code}</span>
+                  </h3>
+                  <p className="cert__meta mono">
+                    {ui.issuedBy} {cert.issuer} · {cert.issued}
+                  </p>
+                  <p className="cert__skills">{cert.skills.join(' · ')}</p>
+                  <a className="btn cert__verify" href={cert.href} target="_blank" rel="noreferrer">
+                    <Mark icon={cert.icon} />
+                    {ui.verify} ↗
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </>

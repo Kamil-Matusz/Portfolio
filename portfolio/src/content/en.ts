@@ -135,6 +135,18 @@ export const en: Content = {
       { group: 'Cloud', items: stackGroups.cloud },
       { group: 'Databases', items: stackGroups.databases },
     ],
+    certifications: [
+      {
+        name: 'Microsoft Certified: Azure Fundamentals',
+        code: 'AZ-900',
+        issuer: 'Microsoft',
+        icon: 'azure',
+        issued: 'November 2023',
+        skills: ['Cloud concepts', 'Azure architecture and services', 'Azure management and governance'],
+        badge: 'https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-fundamentals-badge.svg',
+        href: 'https://learn.microsoft.com/en-us/users/kamilmatusz-6173/credentials/84ab5830d1b8a97e',
+      },
+    ],
   },
   nav: {
     home: { path: '', label: 'Home' },
@@ -179,6 +191,8 @@ export const en: Content = {
     next: 'Next',
     about: 'About',
     certifications: 'Certifications',
+    issuedBy: 'Issued by',
+    verify: 'Verify credential',
     back: 'Back',
     home: 'Home page',
     notFoundLead: 'This page is not here. Head back to the start or take a look at the projects.',

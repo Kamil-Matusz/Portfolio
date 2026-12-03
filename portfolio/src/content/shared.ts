@@ -14,10 +14,6 @@ export const links = [
   { icon: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/kamil-matusz', href: 'https://www.linkedin.com/in/kamil-matusz/' },
 ] as const satisfies readonly { icon: IconKey; label: string; value: string; href: string }[]
 
-export const certifications: readonly Tech[] = [
-  { name: 'Azure Fundamentals (AZ-900)', icon: 'azure' },
-]
-
 export const stackGroups = {
   backend: [
     { name: 'Java', icon: 'java' },
