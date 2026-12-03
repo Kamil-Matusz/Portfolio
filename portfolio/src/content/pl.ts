@@ -6,6 +6,7 @@ export const pl: Content = {
   profile: {
     role: 'Junior Backend Engineer',
     availableNote: 'Otwarty na rozmowy',
+    taglines: ['Backend Developer', 'Java & Spring Boot', 'Mikroserwisy i REST API', 'Kubernetes & monitoring'],
     intro: [
       'Pracuję jako junior backend developer w Kinguin. Buduję i utrzymuję aplikacje serwerowe - REST API i systemy rozproszone w Javie i Spring Boot, z MongoDB po stronie danych.',
       'Tak samo ważna jest dla mnie druga połowa tej pracy: wdrożenia i skalowanie na Kubernetesie, stabilność i szybkie usuwanie błędów, monitoring i alerty w Prometheusie i Grafanie. Ścieżka akademicka idzie w tę samą stronę - po inżynierce z informatyki studia magisterskie z technologii chmurowych i DevOps.',
@@ -170,9 +171,11 @@ export const pl: Content = {
     skip: 'Przejdź do treści',
     nav: 'Nawigacja',
     language: 'Język',
-    status: 'Status',
-    available: 'Dostępny',
-    busy: 'Zajęty',
+    hello: 'Cześć!',
+    iam: 'Jestem',
+    menu: 'Menu',
+    backToTop: 'Wróć na górę',
+    builtWith: 'Zbudowane w React + Vite',
     next: 'Dalej',
     about: 'O mnie',
     certifications: 'Certyfikaty',

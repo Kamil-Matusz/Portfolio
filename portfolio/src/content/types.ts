@@ -31,6 +31,9 @@ export type IconKey =
   | 'python'
   | 'neo4j'
   | 'efcore'
+  | 'github'
+  | 'linkedin'
+  | 'mail'
 
 export interface Tech {
   readonly name: string
@@ -84,6 +87,7 @@ export interface Content {
   readonly profile: {
     readonly role: string
     readonly availableNote: string
+    readonly taglines: readonly string[]
     readonly intro: readonly string[]
     readonly metrics: readonly Metric[]
     readonly work: readonly Job[]
@@ -98,9 +102,11 @@ export interface Content {
     readonly skip: string
     readonly nav: string
     readonly language: string
-    readonly status: string
-    readonly available: string
-    readonly busy: string
+    readonly hello: string
+    readonly iam: string
+    readonly menu: string
+    readonly backToTop: string
+    readonly builtWith: string
     readonly next: string
     readonly about: string
     readonly certifications: string

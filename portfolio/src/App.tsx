@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import {
@@ -13,7 +13,7 @@ import {
   routeIds,
 } from './content'
 import type { Lang, PageId } from './content'
-import { Contact, Education, Experience, Home, NotFound, Projects, Stack } from './pages'
+import { Contact, Education, Experience, Home, NotFound, Projects, Socials, Stack } from './pages'
 import './App.css'
 
 const views: Readonly<Record<PageId, ReactElement>> = {
@@ -24,27 +24,8 @@ const views: Readonly<Record<PageId, ReactElement>> = {
   contact: <Contact />,
 }
 
-function useClock(locale: string) {
-  const [now, setNow] = useState('')
-
-  useEffect(() => {
-    const format = new Intl.DateTimeFormat(locale, {
-      timeZone: identity.timezone,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
-    const tick = () => setNow(format.format(new Date()))
-    tick()
-    const id = window.setInterval(tick, 1000)
-    return () => window.clearInterval(id)
-  }, [locale])
-
-  return now
-}
-
-function useScrollProgress() {
-  const [progress, setProgress] = useState(0)
+function useScroll() {
+  const [state, setState] = useState({ progress: 0, y: 0 })
 
   useEffect(() => {
     let frame = 0
@@ -52,7 +33,8 @@ function useScrollProgress() {
     const read = () => {
       frame = 0
       const scrollable = document.body.scrollHeight - window.innerHeight
-      setProgress(scrollable > 0 ? window.scrollY / scrollable : 0)
+      const y = window.scrollY
+      setState({ progress: scrollable > 0 ? y / scrollable : 0, y })
     }
 
     const onScroll = () => {
@@ -69,7 +51,7 @@ function useScrollProgress() {
     }
   }, [])
 
-  return progress
+  return state
 }
 
 function useReveal(key: string) {
@@ -82,7 +64,7 @@ function useReveal(key: string) {
           observer.unobserve(entry.target)
         }
       },
-      { rootMargin: '0px 0px -12% 0px' },
+      { rootMargin: '0px 0px -10% 0px' },
     )
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
@@ -121,64 +103,209 @@ function useDocumentHead(lang: Lang, pathname: string) {
   }, [lang, pathname])
 }
 
-function Rail({ lang, progress }: { lang: Lang; progress: number }) {
+function Particles() {
+  const ref = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const reach = 130
+    let width = 0
+    let height = 0
+    let frame = 0
+    let dots: { x: number; y: number; vx: number; vy: number; r: number }[] = []
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = width * dpr
+      canvas.height = height * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const count = Math.round(Math.min(80, (width * height) / 18000))
+      dots = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.5 + 0.6,
+      }))
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height)
+
+      for (const dot of dots) {
+        dot.x = (dot.x + dot.vx + width) % width
+        dot.y = (dot.y + dot.vy + height) % height
+      }
+
+      for (let i = 0; i < dots.length; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+          const distance = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y)
+          if (distance > reach) continue
+          ctx.strokeStyle = `rgba(16, 185, 129, ${(1 - distance / reach) * 0.22})`
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.moveTo(dots[i].x, dots[i].y)
+          ctx.lineTo(dots[j].x, dots[j].y)
+          ctx.stroke()
+        }
+      }
+
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.65)'
+      for (const dot of dots) {
+        ctx.beginPath()
+        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      frame = window.requestAnimationFrame(draw)
+    }
+
+    const onVisibility = () => {
+      window.cancelAnimationFrame(frame)
+      if (!document.hidden) frame = window.requestAnimationFrame(draw)
+    }
+
+    resize()
+    frame = window.requestAnimationFrame(draw)
+    window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  return <canvas ref={ref} className="particles" aria-hidden="true" />
+}
+
+function Brand() {
+  return (
+    <>
+      {identity.firstName}
+      <span>.</span>
+      <b>{identity.lastName}</b>
+    </>
+  )
+}
+
+function Nav({ lang, progress, scrolled }: { lang: Lang; progress: number; scrolled: boolean }) {
   const { pathname } = useLocation()
-  const { nav, ui, locale } = content[lang]
-  const now = useClock(locale)
+  const { nav, ui } = content[lang]
   const here = currentRouteId(pathname, lang)
+  const [open, setOpen] = useState(false)
+
+  const classes = ['nav', scrolled && 'nav--scrolled', open && 'nav--open'].filter(Boolean).join(' ')
 
   return (
-    <header className="rail">
-      <NavLink className="rail__mark" to={hrefFor(lang, 'home')}>
-        {identity.firstName} {identity.lastName}
+    <header className={classes}>
+      <NavLink className="nav__brand" to={hrefFor(lang, 'home')} onClick={() => setOpen(false)}>
+        <Brand />
       </NavLink>
 
-      <div className="rail__block rail__block--wide">
-        <span className="rail__key">{ui.status}</span>
-        <span className="rail__val">
-          {identity.available && <i className="rail__dot" aria-hidden="true" />}
-          {identity.available ? ui.available : ui.busy}
-        </span>
+      <button
+        type="button"
+        className="nav__toggle"
+        aria-expanded={open}
+        aria-controls="nav-menu"
+        aria-label={ui.menu}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span />
+        <span />
+        <span />
+      </button>
+
+      <div className="nav__menu" id="nav-menu" onClick={() => setOpen(false)}>
+        <nav className="nav__links" aria-label={ui.nav}>
+          {routeIds.map((id) => (
+            <NavLink key={id} to={hrefFor(lang, id)} className="nav__link" end>
+              {nav[id].label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <nav className="nav__lang" aria-label={ui.language}>
+          {langs.map((code) => (
+            <Link
+              key={code}
+              to={hrefFor(code, here)}
+              className="nav__lang-link"
+              aria-current={code === lang ? 'true' : undefined}
+              hrefLang={code}
+            >
+              {code.toUpperCase()}
+            </Link>
+          ))}
+        </nav>
       </div>
 
-      <div className="rail__block rail__block--wide">
-        <span className="rail__key">{identity.location}</span>
-        <span className="rail__val">{now}</span>
-      </div>
-
-      <nav className="rail__nav" aria-label={ui.nav}>
-        {routeIds.map((id) => (
-          <NavLink key={id} to={hrefFor(lang, id)} className="rail__link" end>
-            {nav[id].label}
-          </NavLink>
-        ))}
-      </nav>
-
-      <nav className="rail__lang" aria-label={ui.language}>
-        {langs.map((code) => (
-          <Link
-            key={code}
-            to={hrefFor(code, here)}
-            className="rail__lang-link"
-            aria-current={code === lang ? 'true' : undefined}
-            hrefLang={code}
-          >
-            {code.toUpperCase()}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="rail__progress" aria-hidden="true">
+      <div className="nav__progress" aria-hidden="true">
         <span style={{ transform: `scaleX(${progress})` }} />
       </div>
     </header>
   )
 }
 
+function Footer({ lang }: { lang: Lang }) {
+  const { nav, profile, ui } = content[lang]
+
+  return (
+    <footer className="footer">
+      <div className="footer__inner">
+        <div>
+          <p className="nav__brand">
+            <Brand />
+          </p>
+          <p className="footer__text">
+            {profile.role} · {identity.location}
+          </p>
+          <p className="footer__text">{profile.availableNote}</p>
+        </div>
+
+        <div>
+          <h2 className="footer__title">{ui.nav}</h2>
+          <ul className="footer__links">
+            {routeIds.map((id) => (
+              <li key={id}>
+                <Link to={hrefFor(lang, id)}>{nav[id].label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="footer__title">{nav.contact.label}</h2>
+          <Socials />
+        </div>
+      </div>
+
+      <div className="footer__bottom">
+        <span>
+          © {new Date().getFullYear()} {identity.firstName} {identity.lastName}
+        </span>
+        <span>
+          {ui.builtWith}{' '}
+          <i className="heart" aria-hidden="true">
+            ♥
+          </i>
+        </span>
+      </div>
+    </footer>
+  )
+}
+
 function Site({ lang }: { lang: Lang }) {
   const { pathname } = useLocation()
-  const { nav, profile, ui } = content[lang]
-  const progress = useScrollProgress()
+  const { nav, ui } = content[lang]
+  const { progress, y } = useScroll()
+  const showTop = y > 480
 
   useScrollReset(pathname)
   useReveal(pathname)
@@ -190,7 +317,8 @@ function Site({ lang }: { lang: Lang }) {
         {ui.skip}
       </a>
 
-      <Rail lang={lang} progress={progress} />
+      <Particles />
+      <Nav lang={lang} progress={progress} scrolled={y > 8} />
 
       <main className="page" id="main">
         <Routes>
@@ -200,14 +328,19 @@ function Site({ lang }: { lang: Lang }) {
           ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
-
-        <footer className="colophon mono">
-          <span>
-            {identity.firstName} {identity.lastName} / {profile.role}
-          </span>
-          <span>Archivo · Newsreader · JetBrains Mono</span>
-        </footer>
       </main>
+
+      <Footer lang={lang} />
+
+      <button
+        type="button"
+        className={showTop ? 'totop totop--on' : 'totop'}
+        aria-label={ui.backToTop}
+        tabIndex={showTop ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0 })}
+      >
+        ↑
+      </button>
     </LangContext.Provider>
   )
 }

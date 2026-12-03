@@ -1,10 +1,22 @@
 :root {
-  --paper: #0e100d;
-  --paper-sunk: #161813;
-  --ink: #eceae2;
-  --graphite: #8e9186;
-  --rule: #2b2e28;
-  --signal: #56b37c;
+  --bg: #0a1410;
+  --bg-deep: #04140e;
+  --surface: rgba(15, 41, 34, 0.5);
+  --surface-soft: rgba(16, 185, 129, 0.06);
+  --glass: rgba(8, 18, 14, 0.78);
+  --line: rgba(16, 185, 129, 0.12);
+  --line-strong: rgba(16, 185, 129, 0.35);
+
+  --ink: #ffffff;
+  --muted: rgba(255, 255, 255, 0.72);
+  --faint: rgba(255, 255, 255, 0.5);
+
+  --accent: #10b981;
+  --accent-light: #34d399;
+  --accent-dark: #059669;
+  --accent-deep: #065f46;
+  --accent-glow: rgba(16, 185, 129, 0.18);
+  --heart: #ef4444;
 
   --brand-java: #e76f00;
   --brand-spring: #6db33f;
@@ -31,14 +43,18 @@
   --brand-python: #ffd845;
   --brand-neo4j: #4aa8ff;
   --brand-efcore: var(--brand-dotnet);
+  --brand-github: #e6edf3;
+  --brand-linkedin: #3b8fe0;
+  --brand-mail: var(--accent-light);
 
-  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --prose: 'Newsreader', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  --rail-h: 4.5rem;
-  --gutter: clamp(1.25rem, 5vw, 5rem);
-  --step: clamp(3.5rem, 9vh, 7rem);
+  --nav-h: 4.25rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --step: clamp(4rem, 10vh, 6.5rem);
+  --radius: 14px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
 
   color-scheme: dark;
 }
@@ -51,16 +67,19 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: rgba(16, 185, 129, 0.6) var(--bg-deep);
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: linear-gradient(to left, rgb(15 25 20), rgb(10 20 16));
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: var(--display);
-  font-variation-settings: 'wdth' 100;
+  font-family: var(--sans);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -84,23 +103,27 @@ a {
   text-decoration: none;
 }
 
+button {
+  font: inherit;
+  color: inherit;
+}
+
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid #6ee7b7;
   outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--signal);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .mono {
   font-family: var(--mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--graphite);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--faint);
 }
 
 .skip {
@@ -111,9 +134,11 @@ button:focus-visible {
 .skip:focus {
   left: var(--gutter);
   top: 1rem;
-  z-index: 10;
-  background: var(--ink);
-  color: var(--paper);
+  z-index: 20;
+  background: #05130e;
+  color: var(--ink);
+  border: 1px solid var(--accent-light);
+  border-radius: 8px;
   padding: 0.5rem 0.75rem;
 }
 
@@ -125,6 +150,7 @@ button:focus-visible {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

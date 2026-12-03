@@ -1,7 +1,52 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { certifications, hrefFor, iconFor, identity, links, useLang, useSite } from './content'
 import type { IconKey, RouteId, Tech } from './content'
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function useTypewriter(words: readonly string[]) {
+  const [text, setText] = useState('')
+  const still = prefersReducedMotion()
+
+  useEffect(() => {
+    if (still) return
+
+    let word = 0
+    let length = 0
+    let deleting = false
+    let timer = 0
+
+    const tick = () => {
+      const full = words[word]
+      length += deleting ? -1 : 1
+      setText(full.slice(0, length))
+
+      let delay = deleting ? 40 : 85
+      if (!deleting && length === full.length) {
+        deleting = true
+        delay = 1800
+      } else if (deleting && length === 0) {
+        deleting = false
+        word = (word + 1) % words.length
+        delay = 400
+      }
+      timer = window.setTimeout(tick, delay)
+    }
+
+    timer = window.setTimeout(tick, 500)
+    return () => window.clearTimeout(timer)
+  }, [words, still])
+
+  return still ? words[0] : text
+}
+
+function external(href: string) {
+  return href.startsWith('mailto') ? {} : { target: '_blank', rel: 'noreferrer' }
+}
 
 function Section({
   id,
@@ -14,10 +59,10 @@ function Section({
 }) {
   return (
     <section id={id} className="section reveal" aria-labelledby={`${id}-label`}>
-      <h2 className="section__label mono" id={`${id}-label`}>
+      <h2 className="section__title" id={`${id}-label`}>
         {label}
       </h2>
-      <div className="section__body">{children}</div>
+      {children}
     </section>
   )
 }
@@ -27,20 +72,26 @@ function PageHead({ title, lead }: { title: string; lead: string }) {
 
   return (
     <header className="pagehead reveal">
-      <p className="mono">
-        {identity.firstName} {identity.lastName} / {profile.role}
-      </p>
+      <p className="pagehead__eyebrow mono">{`// ${profile.role}`}</p>
       <h1 className="pagehead__title">{title}</h1>
       <p className="pagehead__lead">{lead}</p>
     </header>
   )
 }
 
-function Mark({ icon, className = 'icon' }: { icon: IconKey; className?: string }) {
+function Mark({
+  icon,
+  className = 'icon',
+  brand = true,
+}: {
+  icon: IconKey
+  className?: string
+  brand?: boolean
+}) {
   return (
     <svg
       className={className}
-      style={{ color: `var(--brand-${icon})` }}
+      style={brand ? { color: `var(--brand-${icon})` } : undefined}
       aria-hidden="true"
       focusable="false"
     >
@@ -72,9 +123,11 @@ function Next({ to }: { to: RouteId }) {
 
   return (
     <nav className="next reveal">
-      <Link className="next__link" to={hrefFor(lang, to)}>
-        <span className="mono">{ui.next}</span>
-        <span className="next__label">{nav[to].label}</span>
+      <Link className="card next__link" to={hrefFor(lang, to)}>
+        <span>
+          <span className="mono">{ui.next}</span>
+          <span className="next__label">{nav[to].label}</span>
+        </span>
         <span className="next__arrow" aria-hidden="true">
           →
         </span>
@@ -96,42 +149,94 @@ function Chips({ items }: { items: readonly Tech[] }) {
   )
 }
 
+export function Socials() {
+  return (
+    <ul className="socials">
+      {links.map((link) => (
+        <li key={link.label}>
+          <a className="social" href={link.href} aria-label={link.label} {...external(link.href)}>
+            <Mark icon={link.icon} brand={false} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Home() {
-  const { profile, ui } = useSite()
+  const lang = useLang()
+  const { nav, profile, ui } = useSite()
+  const typed = useTypewriter(profile.taglines)
 
   return (
     <>
-      <header className="masthead">
-        <h1 className="masthead__name">
-          <span>{identity.firstName}</span>
-          <span>{identity.lastName}</span>
-        </h1>
-        <div className="masthead__meta mono">
-          <span>{profile.role}</span>
-          <span>{identity.location}</span>
-          <span>{profile.availableNote}</span>
+      <header className="hero">
+        <div className="hero__text">
+          <p className="hero__hello">
+            {ui.hello}{' '}
+            <span className="wave" aria-hidden="true">
+              👋🏻
+            </span>
+          </p>
+          <h1 className="hero__name">
+            {ui.iam}{' '}
+            <strong>
+              {identity.firstName} {identity.lastName}
+            </strong>
+          </h1>
+          <p className="hero__typed" aria-label={profile.taglines.join(', ')}>
+            <span aria-hidden="true">{typed}</span>
+            <i className="caret" aria-hidden="true" />
+          </p>
+
+          <ul className="hero__meta">
+            <li className="badge">
+              {identity.available && <i className="dot" aria-hidden="true" />}
+              {profile.availableNote}
+            </li>
+            <li className="badge">{identity.location}</li>
+          </ul>
+
+          <div className="hero__cta">
+            <Link className="btn btn--primary" to={hrefFor(lang, 'projects')}>
+              {nav.projects.label}
+            </Link>
+            <Link className="btn" to={hrefFor(lang, 'contact')}>
+              {nav.contact.label}
+            </Link>
+            <Socials />
+          </div>
+        </div>
+
+        <div className="hero__avatar" aria-hidden="true">
+          <span>
+            {identity.firstName[0]}
+            {identity.lastName[0]}
+          </span>
         </div>
       </header>
 
       <Section id="about" label={ui.about}>
-        <div>
-          {profile.intro.map((paragraph) => (
-            <p key={paragraph} className="prose">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        <ul className="metrics">
-          {profile.metrics.map((metric) => (
-            <li key={metric.label}>
-              <p className="metric__value">
-                {metric.value}
-                {metric.unit && <small>{metric.unit}</small>}
+        <div className="about">
+          <div className="card">
+            {profile.intro.map((paragraph) => (
+              <p key={paragraph} className="prose">
+                {paragraph}
               </p>
-              <p className="metric__label">{metric.label}</p>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </div>
+          <ul className="metrics">
+            {profile.metrics.map((metric) => (
+              <li key={metric.label} className="card card--hover metric">
+                <p className="metric__value">
+                  {metric.value}
+                  {metric.unit && <small>{metric.unit}</small>}
+                </p>
+                <p className="metric__label">{metric.label}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       <Next to="experience" />
@@ -145,22 +250,28 @@ export function Experience() {
   return (
     <>
       <PageHead {...pages.experience} />
-      <div className="page__body page__body--flow reveal">
+      <ol className="timeline page__body reveal">
         {profile.work.map((job) => {
           const stacked = job.roles.length > 1
           return (
-            <article key={job.company} className="entry">
-              <p className="mono">{job.period}</p>
-              <div>
-                <h2 className="entry__title">{job.company}</h2>
-                <p className="entry__meta mono">
-                  {job.meta} / {job.location}
-                </p>
+            <li key={job.company} className="timeline__item">
+              <article className="card card--hover">
+                <header className="entry__head">
+                  <div>
+                    <h2 className="entry__title">{job.company}</h2>
+                    <p className="entry__meta">
+                      {job.meta} · {job.location}
+                    </p>
+                  </div>
+                  <span className="pill">{job.period}</span>
+                </header>
                 <ul className={stacked ? 'roles roles--stacked' : 'roles'}>
                   {job.roles.map((role) => (
                     <li key={role.title} className="role">
-                      <h3 className="role__title">{role.title}</h3>
-                      {stacked && <p className="role__period mono">{role.period}</p>}
+                      <div className="role__head">
+                        <h3 className="role__title">{role.title}</h3>
+                        {stacked && <span className="role__period mono">{role.period}</span>}
+                      </div>
                       {role.summary && <p className="entry__summary">{role.summary}</p>}
                       {role.points.length > 0 && (
                         <ul className="entry__points">
@@ -173,11 +284,11 @@ export function Experience() {
                   ))}
                 </ul>
                 <Tags items={job.stack} />
-              </div>
-            </article>
+              </article>
+            </li>
           )
         })}
-      </div>
+      </ol>
       <Next to="education" />
     </>
   )
@@ -189,19 +300,23 @@ export function Education() {
   return (
     <>
       <PageHead {...pages.education} />
-      <div className="page__body page__body--flow reveal">
+      <ol className="timeline page__body reveal">
         {profile.education.map((school) => (
-          <article key={school.school} className="entry">
-            <p className="mono">{school.period}</p>
-            <div>
-              <h2 className="entry__title">{school.school}</h2>
-              <p className="entry__meta mono">
-                {school.degree} / {school.field}
-              </p>
-            </div>
-          </article>
+          <li key={school.school} className="timeline__item">
+            <article className="card card--hover">
+              <header className="entry__head">
+                <div>
+                  <h2 className="entry__title">{school.school}</h2>
+                  <p className="entry__meta">
+                    {school.degree} · {school.field}
+                  </p>
+                </div>
+                <span className="pill">{school.period}</span>
+              </header>
+            </article>
+          </li>
         ))}
-      </div>
+      </ol>
       <Next to="projects" />
     </>
   )
@@ -213,24 +328,24 @@ export function Projects() {
   return (
     <>
       <PageHead {...pages.projects} />
-      <div className="page__body reveal">
+      <div className="projects page__body reveal">
         {profile.projects.map((project) => (
           <a
             key={project.name}
-            className="project"
+            className="card card--hover project"
             href={project.href}
             target="_blank"
             rel="noreferrer"
           >
-            <span className="mono project__year">{project.year}</span>
-            <div>
-              <h2 className="entry__title">{project.name}</h2>
-              <p className="entry__summary">{project.summary}</p>
-              <Tags items={project.stack} />
+            <div className="project__top">
+              <span className="pill">{project.year}</span>
+              <span className="project__link" aria-hidden="true">
+                <Mark icon="github" brand={false} />↗
+              </span>
             </div>
-            <span className="project__arrow" aria-hidden="true">
-              →
-            </span>
+            <h2 className="project__title">{project.name}</h2>
+            <p className="project__summary">{project.summary}</p>
+            <Tags items={project.stack} />
           </a>
         ))}
       </div>
@@ -244,15 +359,15 @@ export function Stack() {
   return (
     <>
       <PageHead {...pages.stack} />
-      <div className="page__body reveal">
+      <div className="stack page__body reveal">
         {profile.stack.map((group) => (
-          <div key={group.group} className="stack-group">
-            <h2 className="mono">{group.group}</h2>
+          <div key={group.group} className="card card--hover">
+            <h2 className="stack__title">{group.group}</h2>
             <Chips items={group.items} />
           </div>
         ))}
-        <div className="stack-group">
-          <h2 className="mono">{ui.certifications}</h2>
+        <div className="card card--hover">
+          <h2 className="stack__title">{ui.certifications}</h2>
           <Chips items={certifications} />
         </div>
       </div>
@@ -266,17 +381,16 @@ export function Contact() {
   return (
     <>
       <PageHead {...pages.contact} />
-      <div className="page__body reveal">
+      <div className="contact page__body reveal">
         {links.map((link) => (
-          <a
-            key={link.label}
-            className="link-row"
-            href={link.href}
-            target={link.href.startsWith('mailto') ? undefined : '_blank'}
-            rel="noreferrer"
-          >
-            <span className="mono">{link.label}</span>
-            <span className="link-row__value">{link.value}</span>
+          <a key={link.label} className="card card--hover contact-card" href={link.href} {...external(link.href)}>
+            <span className="contact-card__icon">
+              <Mark icon={link.icon} brand={false} />
+            </span>
+            <span>
+              <span className="contact-card__label mono">{link.label}</span>
+              <span className="contact-card__value">{link.value}</span>
+            </span>
           </a>
         ))}
       </div>
@@ -292,9 +406,14 @@ export function NotFound() {
     <>
       <PageHead title="404" lead={ui.notFoundLead} />
       <div className="page__body reveal">
-        <Link className="link-row" to={hrefFor(lang, 'home')}>
-          <span className="mono">{ui.back}</span>
-          <span className="link-row__value">{ui.home}</span>
+        <Link className="card next__link" to={hrefFor(lang, 'home')}>
+          <span>
+            <span className="mono">{ui.back}</span>
+            <span className="next__label">{ui.home}</span>
+          </span>
+          <span className="next__arrow" aria-hidden="true">
+            →
+          </span>
         </Link>
       </div>
     </>

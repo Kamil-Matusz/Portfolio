@@ -6,6 +6,7 @@ export const en: Content = {
   profile: {
     role: 'Junior Backend Engineer',
     availableNote: 'Open to opportunities',
+    taglines: ['Backend Developer', 'Java & Spring Boot', 'Microservices & REST APIs', 'Kubernetes & monitoring'],
     intro: [
       'I work as a junior backend developer at Kinguin, building and maintaining server-side applications - REST APIs and distributed systems in Java and Spring Boot, with MongoDB on the data side.',
       "The other half of the job matters just as much to me: deploying and scaling on Kubernetes, keeping systems stable and bugs short-lived, monitoring and alerting with Prometheus and Grafana. My academic track points the same way - an engineer's degree in computer science, then a master's in cloud technologies and DevOps.",
@@ -170,9 +171,11 @@ export const en: Content = {
     skip: 'Skip to content',
     nav: 'Navigation',
     language: 'Language',
-    status: 'Status',
-    available: 'Available',
-    busy: 'Busy',
+    hello: 'Hi there!',
+    iam: "I'm",
+    menu: 'Menu',
+    backToTop: 'Back to top',
+    builtWith: 'Built with React + Vite',
     next: 'Next',
     about: 'About',
     certifications: 'Certifications',
