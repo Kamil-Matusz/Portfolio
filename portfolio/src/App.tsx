@@ -125,7 +125,7 @@ function Particles() {
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.round(Math.min(80, (width * height) / 18000))
+      const count = Math.round(Math.min(55, (width * height) / 24000))
       dots = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -147,7 +147,7 @@ function Particles() {
         for (let j = i + 1; j < dots.length; j++) {
           const distance = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y)
           if (distance > reach) continue
-          ctx.strokeStyle = `rgba(16, 185, 129, ${(1 - distance / reach) * 0.22})`
+          ctx.strokeStyle = `rgba(0, 217, 146, ${(1 - distance / reach) * 0.12})`
           ctx.lineWidth = 1
           ctx.beginPath()
           ctx.moveTo(dots[i].x, dots[i].y)
@@ -156,7 +156,7 @@ function Particles() {
         }
       }
 
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.65)'
+      ctx.fillStyle = 'rgba(0, 217, 146, 0.4)'
       for (const dot of dots) {
         ctx.beginPath()
         ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2)

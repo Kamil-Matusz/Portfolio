@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { certifications, hrefFor, iconFor, identity, links, useLang, useSite } from './content'
+import {
+  certifications,
+  hrefFor,
+  iconFor,
+  identity,
+  links,
+  stackGroups,
+  useLang,
+  useSite,
+} from './content'
 import type { IconKey, RouteId, Tech } from './content'
 
 function prefersReducedMotion() {
@@ -72,7 +81,7 @@ function PageHead({ title, lead }: { title: string; lead: string }) {
 
   return (
     <header className="pagehead reveal">
-      <p className="pagehead__eyebrow mono">{`// ${profile.role}`}</p>
+      <p className="eyebrow">{profile.role}</p>
       <h1 className="pagehead__title">{title}</h1>
       <p className="pagehead__lead">{lead}</p>
     </header>
@@ -163,6 +172,59 @@ export function Socials() {
   )
 }
 
+function CodeCard() {
+  const { profile } = useSite()
+  const p = (text: string) => <span className="tok-p">{text}</span>
+  const s = (text: string) => <span className="tok-s">'{text}'</span>
+  const entry = (key: string, value: ReactNode) => (
+    <span className="code__line">
+      {'  '}
+      {key}
+      {p(': ')}
+      {value}
+      {p(',')}
+    </span>
+  )
+
+  return (
+    <figure className="code" aria-hidden="true">
+      <div className="code__bar">
+        <span className="code__dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="mono">whoami.ts</span>
+      </div>
+      <pre className="code__body">
+        <code>
+          <span className="code__line">
+            <span className="tok-k">const</span> engineer {p('= {')}
+          </span>
+          {entry('name', s(`${identity.firstName} ${identity.lastName}`))}
+          {entry('role', s(profile.role))}
+          {entry('location', s(identity.location))}
+          {entry(
+            'stack',
+            <>
+              {p('[')}
+              {stackGroups.backend.map((tech, index) => (
+                <Fragment key={tech.name}>
+                  {index > 0 && p(', ')}
+                  {s(tech.name)}
+                </Fragment>
+              ))}
+              {p(']')}
+            </>,
+          )}
+          {entry('available', <span className="tok-b">{String(identity.available)}</span>)}
+          <span className="code__line">{p('}')}</span>
+        </code>
+      </pre>
+    </figure>
+  )
+}
+
 export function Home() {
   const lang = useLang()
   const { nav, profile, ui } = useSite()
@@ -172,19 +234,19 @@ export function Home() {
     <>
       <header className="hero">
         <div className="hero__text">
-          <p className="hero__hello">
+          <p className="eyebrow">
             {ui.hello}{' '}
             <span className="wave" aria-hidden="true">
               👋🏻
             </span>
           </p>
           <h1 className="hero__name">
-            {ui.iam}{' '}
-            <strong>
-              {identity.firstName} {identity.lastName}
-            </strong>
+            {ui.iam} <strong>{identity.firstName} {identity.lastName}</strong>
           </h1>
           <p className="hero__typed" aria-label={profile.taglines.join(', ')}>
+            <span className="hero__prompt" aria-hidden="true">
+              $
+            </span>
             <span aria-hidden="true">{typed}</span>
             <i className="caret" aria-hidden="true" />
           </p>
@@ -208,12 +270,7 @@ export function Home() {
           </div>
         </div>
 
-        <div className="hero__avatar" aria-hidden="true">
-          <span>
-            {identity.firstName[0]}
-            {identity.lastName[0]}
-          </span>
-        </div>
+        <CodeCard />
       </header>
 
       <Section id="about" label={ui.about}>
