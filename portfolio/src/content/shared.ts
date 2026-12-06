@@ -59,6 +59,7 @@ const techIcons = {
   'docker': 'docker',
   'kubernetes': 'kubernetes',
   'k8s': 'kubernetes',
+  'helm': 'helm',
   'prometheus': 'prometheus',
   'grafana': 'grafana',
   'azure': 'azure',

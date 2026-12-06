@@ -45,7 +45,7 @@ export const en: Content = {
             ],
           },
         ],
-        stack: ['Java', 'Spring Framework', 'MongoDB', 'Prometheus', 'Grafana', 'Docker', 'K8s'],
+        stack: ['Java', 'Spring Framework', 'MongoDB', 'TypeScript', 'React', 'Prometheus', 'Grafana', 'Docker', 'K8s', 'Helm'],
       },
       {
         company: 'Ideo Software',
@@ -96,6 +96,14 @@ export const en: Content = {
     ],
     projects: [
       {
+        name: 'PetroTrend',
+        year: '2026',
+        summary:
+          'A full-stack app for tracking fuel prices (ON, PB95, PB98, LPG) over time, with a dashboard styled after a roadside station price sign. A Spring Boot REST API stores daily readings in PostgreSQL, and the React front-end shows trend charts and a searchable table. As an installable PWA it lets you add readings offline and send them later.',
+        stack: ['Java 25', 'Spring Boot', 'PostgreSQL', 'React', 'TypeScript', 'Docker', 'Azure'],
+        href: 'https://github.com/Kamil-Matusz/PetroTrend',
+      },
+      {
         name: 'CertiBlock',
         year: '2025-2026',
         summary:
@@ -118,14 +126,6 @@ export const en: Content = {
           'A university team project run in Scrum. A desktop application for a shot blasting machine manufacturer: orders and their personalisation, the production workflow with quality testing, warehouse stock, invoices and task lists.',
         stack: ['Java', 'Spring Boot', 'Hibernate', 'MySQL', 'Vue', 'TypeScript', 'Electron'],
         href: 'https://github.com/Kamil-Matusz/Shot-Blasting-Machines',
-      },
-      {
-        name: 'StockMarket',
-        year: '2024',
-        summary:
-          'A model of stock exchanges and investment assets - ETFs, cryptocurrencies, NFTs and raw materials - in the Neo4j graph database, together with their relationships and risk classification. Custom Python scrapers collect the data and load it into the graph.',
-        stack: ['Python', 'Neo4j', 'Cypher'],
-        href: 'https://github.com/Kamil-Matusz/StockMarket',
       },
     ],
     stack: [

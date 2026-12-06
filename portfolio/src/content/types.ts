@@ -16,6 +16,7 @@ export type IconKey =
   | 'react'
   | 'docker'
   | 'kubernetes'
+  | 'helm'
   | 'prometheus'
   | 'grafana'
   | 'azure'

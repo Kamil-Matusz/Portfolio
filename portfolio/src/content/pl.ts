@@ -45,7 +45,7 @@ export const pl: Content = {
             ],
           },
         ],
-        stack: ['Java', 'Spring Framework', 'MongoDB', 'Prometheus', 'Grafana', 'Docker', 'K8s'],
+        stack: ['Java', 'Spring Framework', 'MongoDB', 'TypeScript', 'React', 'Prometheus', 'Grafana', 'Docker', 'K8s', 'Helm'],
       },
       {
         company: 'Ideo Software',
@@ -96,6 +96,14 @@ export const pl: Content = {
     ],
     projects: [
       {
+        name: 'PetroTrend',
+        year: '2026',
+        summary:
+          'Aplikacja full-stack do śledzenia cen paliw (ON, PB95, PB98, LPG) w czasie, z panelem w stylu pylonu cenowego przy stacji. REST API w Spring Boot zapisuje dzienne odczyty w PostgreSQL, a front-end w React pokazuje wykresy trendów i tabelę z wyszukiwaniem. Jako instalowalna aplikacja PWA pozwala dodawać odczyty offline i wysłać je później.',
+        stack: ['Java 25', 'Spring Boot', 'PostgreSQL', 'React', 'TypeScript', 'Docker', 'Azure'],
+        href: 'https://github.com/Kamil-Matusz/PetroTrend',
+      },
+      {
         name: 'CertiBlock',
         year: '2025-2026',
         summary:
@@ -118,14 +126,6 @@ export const pl: Content = {
           'Projekt zespołowy na studiach, prowadzony w Scrumie. Aplikacja desktopowa dla producenta śrutownic: zamówienia i ich personalizacja, przebieg produkcji z kontrolą jakości, magazyn oraz faktury i listy zadań.',
         stack: ['Java', 'Spring Boot', 'Hibernate', 'MySQL', 'Vue', 'TypeScript', 'Electron'],
         href: 'https://github.com/Kamil-Matusz/Shot-Blasting-Machines',
-      },
-      {
-        name: 'StockMarket',
-        year: '2024',
-        summary:
-          'Model giełd i instrumentów inwestycyjnych - ETF-ów, kryptowalut, NFT i surowców - w bazie grafowej Neo4j, razem z powiązaniami i klasyfikacją ryzyka. Dane zbierają własne scrapery w Pythonie, które zasilają graf.',
-        stack: ['Python', 'Neo4j', 'Cypher'],
-        href: 'https://github.com/Kamil-Matusz/StockMarket',
       },
     ],
     stack: [
