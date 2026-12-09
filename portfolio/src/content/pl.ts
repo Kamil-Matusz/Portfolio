@@ -96,6 +96,14 @@ export const pl: Content = {
     ],
     projects: [
       {
+        name: 'JobDeck',
+        year: '2026',
+        summary:
+          'Prywatny tracker rekrutacji dla jednego użytkownika. Oferty przechodzą przez etapy rekrutacji na tablicy Kanban, z zachowaną historią zmian statusu, a do każdej przypięte jest wysłane CV. Pliki CV leżą na własnym Dysku Google, do którego aplikacja ma dostęp tylko przez wąski zakres drive.file. Back-end w FastAPI z PostgreSQL obsługuje front-end w React po polsku i angielsku.',
+        stack: ['Python 3.12', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'Docker'],
+        href: 'https://github.com/Kamil-Matusz/JobDeck',
+      },
+      {
         name: 'PetroTrend',
         year: '2026',
         summary:

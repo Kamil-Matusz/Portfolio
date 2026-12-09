@@ -96,6 +96,14 @@ export const en: Content = {
     ],
     projects: [
       {
+        name: 'JobDeck',
+        year: '2026',
+        summary:
+          'A private, single-user job application tracker. Offers move across a Kanban board through recruitment stages, with the full status history kept, and each offer links to the CV that was sent. CVs live in your own Google Drive, which the app reaches with the narrow drive.file scope only. A FastAPI back-end with PostgreSQL serves a React front-end in Polish and English.',
+        stack: ['Python 3.12', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'Docker'],
+        href: 'https://github.com/Kamil-Matusz/JobDeck',
+      },
+      {
         name: 'PetroTrend',
         year: '2026',
         summary:

@@ -73,6 +73,7 @@ const techIcons = {
   'cypher': 'neo4j',
   'rabbitmq': 'rabbitmq',
   'python': 'python',
+  'fastapi': 'fastapi',
 } as const satisfies Record<string, IconKey>
 
 export function iconFor(name: string): IconKey | undefined {

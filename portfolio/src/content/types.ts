@@ -30,6 +30,7 @@ export type IconKey =
   | 'hibernate'
   | 'electron'
   | 'python'
+  | 'fastapi'
   | 'neo4j'
   | 'efcore'
   | 'github'
